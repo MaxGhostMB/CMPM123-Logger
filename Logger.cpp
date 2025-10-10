@@ -1,5 +1,10 @@
 #include "Logger.h"
 
+
+/*
+this function is taken from:
+https://stackoverflow.com/questions/17223096/outputting-date-and-time-in-c-using-stdchrono
+*/
 std::string return_current_time_and_date()
 {
     auto now = std::chrono::system_clock::now();

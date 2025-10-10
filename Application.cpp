@@ -1,5 +1,6 @@
 #include "Application.h"
 #include "imgui/imgui.h"
+#include "Logger.h"
 
 namespace ClassGame {
         //
@@ -13,9 +14,7 @@ namespace ClassGame {
         void GameStartUp() 
         {
             // Initialize logging system
-//            Logger& logger = Logger::GetInstance();
-//            logger.LogInfo("Game started successfully");
-//            logger.LogGameEvent("Application initialized");
+            ConLog.printLog("Started!");
         }
 
         //
@@ -25,25 +24,23 @@ namespace ClassGame {
         void RenderGame() 
         {
             ImGui::DockSpaceOverViewport();
-            ImGui::ShowDemoWindow();
+            // ImGui::ShowDemoWindow();
 
-            ImGui::Begin("ImGui Log Demo");
-            ImGui::LogButtons();
+            
 
-            if (ImGui::Button("Copy \"Hello, world!\" to clipboard"))
-            {
-                ImGui::LogToClipboard();
-                ImGui::LogText("Hello, world!");
-                ImGui::LogFinish();
-            }
-            ImGui::End();
+            // ImGui::Begin("Game Window");
+            // ImGui::LogButtons();
+
+            // if (ImGui::Button("Copy \"Hello, world!\" to clipboard")) {
+            //     ImGui::LogToClipboard();
+            //     ImGui::LogText("Hello, world!");
+            //     ImGui::LogFinish();
+            // }
+            // ImGui::End();
+            ConLog.draw();
         }
 
-        //
         // end turn is called by the game code at the end of each turn
         // this is where we check for a winner
-        //
-        void EndOfTurn() 
-        {
-        }
+        void EndOfTurn() { }
 }
