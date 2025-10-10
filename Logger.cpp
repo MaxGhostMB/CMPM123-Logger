@@ -51,11 +51,26 @@ Logger::~Logger() {
 }
 
 void Logger::saveLog() {
-	std::string name = "[  ][ ].log";
-	std::replace(name.begin(), name.end(), ':', '_');
+	std::string now = return_current_time_and_date();
+	std::string name = "[" + now + "].log";
+	std::replace(name.begin(), name.end(), ' ', '_');
+    std::replace(name.begin(), name.end(), '-', '_');
+    std::replace(name.begin(), name.end(), ':', '_');
 	if (outfile.is_open()) {
-		outfile << "[" << "]  log saved as " << name << std::endl;
+		outfile << "[" << now << "] log saved as " << name << std::endl;
 		outfile.flush();
+        LogEntry new_entry;
+        new_entry.level = INFO;
+        new_entry.message = "[" + now + "]", "log saved as " + name;
+        new_entry.Timestamp = now;
+
+		entries.push_back(new_entry);
+	}
+
+	try {
+		std::filesystem::copy("prev_game_log.log", name, std::filesystem::copy_options::overwrite_existing);
+	} catch (const std::filesystem::filesystem_error& e) {
+		std::cerr << "Error during file copy: " << e.what() << std::endl;
 	}
 }
 
@@ -116,7 +131,6 @@ void Logger::draw() {
     
     ImGui::Begin("Logger");
     
-    ImGui::SameLine(0.0f, 11.0f);
     if (ImGui::Button("Test Log: INFO")) {
         print(INFO, "this is an INFO message");
     //     ImGui::LogFinish();
@@ -132,6 +146,35 @@ void Logger::draw() {
     if (ImGui::Button("Test Log: ERROR")) {
         print(ERROR, "this is an ERROR message");
     //     ImGui::LogFinish();
+    }
+
+    if (ImGui::Button("Show All Logs")) {
+        showInfo = true;
+        showWarnings = true;
+        showErrors = true;
+    //     ImGui::LogFinish();
+    }
+
+    ImGui::SameLine(0.0f, 11.0f);
+    if (ImGui::Button("Only Show INFO")) {
+        showInfo = true;
+        showWarnings = false;
+        showErrors = false;
+    //     ImGui::LogFinish();
+    }
+
+    ImGui::SameLine(0.0f, 11.0f);
+    if (ImGui::Button("Only Show WARNINGs")) {
+        showInfo = false;
+        showWarnings = true;
+        showErrors = false;
+    }
+
+    ImGui::SameLine(0.0f, 11.0f);
+    if (ImGui::Button("Only Show ERRORs")) {
+        showInfo = false;
+        showWarnings = false;
+        showErrors = true;
     }
 
     
@@ -160,19 +203,24 @@ void Logger::draw() {
                     color = ImVec4(1, 1, 1, 1); break;
             }
 
-            std::string mes_ = data.message;
-            std::string& timestamp_ = data.Timestamp;
-    
-            ImGui::TableNextRow();
-            ImGui::TableSetColumnIndex(0);
-            ImGui::TextColored(color, "%s", lev_.c_str());
-            //ImGui::Image((ImTextureID)(intptr_t)icons[i], ImVec2(32, 32));
+            if ((lev_ == "INFO" && showInfo) ||
+                (lev_ == "WARNING" && showWarnings) ||
+                (lev_ == "ERROR" && showErrors)) {
 
-            ImGui::TableSetColumnIndex(1);
-            ImGui::TextWrapped("%s", timestamp_.c_str());
-            
-            ImGui::TableSetColumnIndex(2);
-            ImGui::Text("%s", mes_.c_str());
+                std::string mes_ = data.message;
+                std::string& timestamp_ = data.Timestamp;
+        
+                ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(0);
+                ImGui::TextColored(color, "%s", lev_.c_str());
+                //ImGui::Image((ImTextureID)(intptr_t)icons[i], ImVec2(32, 32));
+
+                ImGui::TableSetColumnIndex(1);
+                ImGui::TextWrapped("%s", timestamp_.c_str());
+                
+                ImGui::TableSetColumnIndex(2);
+                ImGui::Text("%s", mes_.c_str());
+                }
         }
 
 	    ImGui::EndTable();

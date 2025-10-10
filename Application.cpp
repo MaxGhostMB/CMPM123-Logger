@@ -24,19 +24,17 @@ namespace ClassGame {
         void RenderGame() 
         {
             ImGui::DockSpaceOverViewport();
-            // ImGui::ShowDemoWindow();
+            ImGui::ShowDemoWindow();
 
-            
+            ImGui::Begin("Game Window");
+            ImGui::LogButtons();
 
-            // ImGui::Begin("Game Window");
-            // ImGui::LogButtons();
-
-            // if (ImGui::Button("Copy \"Hello, world!\" to clipboard")) {
-            //     ImGui::LogToClipboard();
-            //     ImGui::LogText("Hello, world!");
-            //     ImGui::LogFinish();
-            // }
-            // ImGui::End();
+            if (ImGui::Button("Copy \"Hello, world!\" to clipboard")) {
+                ImGui::LogToClipboard();
+                ImGui::LogText("Hello, world!");
+                ImGui::LogFinish();
+            }
+            ImGui::End();
             ConLog.draw();
         }
 
